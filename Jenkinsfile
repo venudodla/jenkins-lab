@@ -1,5 +1,5 @@
 pipeline {
-  agent { label 'linux' }
+  agent { label 'spot' }
 
   options {
     buildDiscarder(logRotator(numToKeepStr: '10'))
