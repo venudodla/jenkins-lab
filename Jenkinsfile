@@ -1,7 +1,7 @@
 pipeline {
   agent { label 'spot' }
   triggers {
-    pollSCM('H/2 * * * *')
+    githubPush()
   }
   options {
     buildDiscarder(logRotator(numToKeepStr: '10'))
