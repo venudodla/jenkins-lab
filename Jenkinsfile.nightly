@@ -1,0 +1,28 @@
+pipeline {
+  agent { label 'linux' }
+
+  triggers {
+    cron('TZ=Asia/Kolkata\nH 2 * * *')
+  }
+
+  options {
+    buildDiscarder(logRotator(numToKeepStr: '14'))
+    disableConcurrentBuilds()
+    timeout(time: 30, unit: 'MINUTES')
+  }
+
+  stages {
+    stage('Report') {
+      steps {
+        sh '''
+          echo "Nightly run at: $(date)"
+          echo "Node: $NODE_NAME"
+          df -h /home/jenkins/agent
+        '''
+      }
+    }
+    stage('Full test') {
+      steps { sh 'bash scripts/test.sh' }
+    }
+  }
+}
