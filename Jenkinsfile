@@ -1,6 +1,8 @@
 pipeline {
   agent { label 'spot' }
-
+  triggers {
+    pollSCM('H/1 * * * *')
+  }
   options {
     buildDiscarder(logRotator(numToKeepStr: '10'))
     disableConcurrentBuilds()
