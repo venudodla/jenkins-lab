@@ -27,7 +27,7 @@ pipeline {
     }
     stage('Nightly report') {
       when { triggeredBy 'TimerTrigger' }
-      steps { echo "NIGHTLY RUN" }
+      steps { echo "NIGHTLY RUN worked venu" }
     }
     stage('Archive') {
       when { not { triggeredBy 'TimerTrigger' } }
