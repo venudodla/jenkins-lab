@@ -9,7 +9,6 @@ pipeline {
 
   triggers {
     githubPush()
-    pollSCM('H/30 * * * *')
     cron('H/2 * * * *')
   }
 
