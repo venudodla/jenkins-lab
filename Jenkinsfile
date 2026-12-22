@@ -28,7 +28,7 @@ pipeline {
   stages {
 
     stage('Info') {                           // Show what started this build
-      agent { label 'linux' }                 // Run on the linux agent
+      agent { label 'spot' }                 // Run on the linux agent
       steps {
         echo "Build cause: ${currentBuild.getBuildCauses()}"     // Who or what started it
         echo "Building ${APP_NAME} ${APP_VERSION} for ${params.ENV}"   // Show the settings
@@ -37,7 +37,7 @@ pipeline {
     }
 
     stage('Build') {                          // Build the package
-      agent { label 'linux' }                 // Run on the linux agent
+      agent { label 'spot' }                 // Run on the linux agent
       tools { maven 'maven3' }                // Jenkins installs Maven on this agent for this stage
       steps {
         sh 'mvn -version'                     // Prove Maven is available
@@ -54,29 +54,29 @@ pipeline {
       failFast true                           // One failure stops the others
       parallel {                              // Run these inner stages at the same time
         stage('Lint') {                       // Check 1
-          agent { label 'linux' }
+          agent { label 'spot' }
           steps { sh 'echo lint ok' }         // Pretend lint
         }
         stage('Unit tests') {                 // Check 2
-          agent { label 'linux' }
+          agent { label 'spot' }
           when { expression { params.RUN_TESTS } }     // Only if the tick box is on
           steps { sh 'bash scripts/test.sh' } // Run your test script
         }
         stage('Security scan') {              // Check 3
-          agent { label 'linux' }
+          agent { label 'spot' }
           steps { sh 'echo scan ok' }         // Pretend scan
         }
       }
     }
 
     stage('Nightly report') {                 // Runs only for the cron build
-      agent { label 'linux' }
+      agent { label 'spot' }
       when { triggeredBy 'TimerTrigger' }     // True only when the timer started the build
       steps { sh 'echo "nightly report: $(date)"' }   // Pretend report
     }
 
     stage('Archive') {                        // Keep the package (not for the nightly run)
-      agent { label 'linux' }
+      agent { label 'spot' }
       when { not { triggeredBy 'TimerTrigger' } }     // Skip for the timer build
       steps {
         unstash 'pkg'                         // Restore the saved package
@@ -99,7 +99,7 @@ pipeline {
     }
 
     stage('Deploy') {                         // Use the package
-      agent { label 'linux' }
+      agent { label 'spot' }
       when { not { triggeredBy 'TimerTrigger' } }         // Skip for the nightly run
       environment { DEPLOY_ENV = "${params.ENV}" }        // Stage-level variable
       steps {
